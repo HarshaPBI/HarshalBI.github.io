@@ -132,19 +132,50 @@ function setupScrollNavigation() {
   scrollNavigationReady = true;
 
   let ticking = false;
-  const updateActiveTab = () => {
-    const marker = window.scrollY + 150;
-    let current = sections[0].id;
-    sections.forEach(section => {
-      if (section.offsetTop <= marker) current = section.id;
-    });
+  let lockedSection = null;
+  let unlockTimer;
+  const setActiveTab = current => {
     buttons.forEach(button => {
       const isActive = button.textContent.trim().toLowerCase() === current;
       button.classList.toggle('nav-active', isActive);
       if (!isActive) button.blur();
     });
+  };
+  const updateActiveTab = () => {
+    if (lockedSection) {
+      setActiveTab(lockedSection);
+      ticking = false;
+      return;
+    }
+    const marker = window.scrollY + 150;
+    let current = sections[0].id;
+    sections.forEach(section => {
+      if (section.offsetTop <= marker) current = section.id;
+    });
+    setActiveTab(current);
     ticking = false;
   };
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const target = button.textContent.trim().toLowerCase();
+      if (!sections.some(section => section.id === target)) return;
+      lockedSection = target;
+      setActiveTab(target);
+      clearTimeout(unlockTimer);
+      unlockTimer = setTimeout(() => {
+        lockedSection = null;
+        updateActiveTab();
+      }, 850);
+    });
+  });
+  window.addEventListener('scrollend', () => {
+    if (lockedSection) {
+      clearTimeout(unlockTimer);
+      lockedSection = null;
+      updateActiveTab();
+    }
+  }, { passive: true });
 
   window.addEventListener('scroll', () => {
     if (!ticking) {
