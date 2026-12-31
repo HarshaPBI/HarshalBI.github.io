@@ -44,6 +44,10 @@ style.textContent = `
   .flow-card .flow-output span { color: #bfe4de !important; }
   .topbar { position: fixed !important; top: 0; left: 0; right: 0; width: 100%; z-index: 100; }
   body { padding-top: 76px; }
+  #overview, #experience, #projects, #skills, #contact { scroll-margin-top: 104px; position: relative; z-index: 1; }
+  #skills { padding-bottom: 105px !important; margin-bottom: 0 !important; }
+  .architecture-section { position: relative; z-index: 1; clear: both; }
+  .contact-section { position: relative; z-index: 2; clear: both; margin-top: 0 !important; }
   .focus-item, .skill-row, .flow-node { transition: transform .2s ease, background .2s ease; }
   .focus-item:hover, .skill-row:hover { transform: translateX(5px); }
   .flow-node:hover { transform: translateY(-3px); background: #37627b !important; }
@@ -137,6 +141,7 @@ function setupScrollNavigation() {
     buttons.forEach(button => {
       const isActive = button.textContent.trim().toLowerCase() === current;
       button.classList.toggle('nav-active', isActive);
+      if (!isActive) button.blur();
     });
     ticking = false;
   };
