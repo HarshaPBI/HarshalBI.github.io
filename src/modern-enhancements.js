@@ -128,6 +128,7 @@ function setupScrollNavigation() {
     .map(id => document.getElementById(id))
     .filter(Boolean);
   const buttons = [...document.querySelectorAll('.nav-links button')];
+  const sectionIds = ['overview', 'experience', 'projects', 'skills', 'contact'];
   if (!sections.length || !buttons.length) return;
   scrollNavigationReady = true;
 
@@ -147,26 +148,26 @@ function setupScrollNavigation() {
       ticking = false;
       return;
     }
-    const marker = window.scrollY + 150;
+    const marker = 150;
     let current = sections[0].id;
     sections.forEach(section => {
-      if (section.offsetTop <= marker) current = section.id;
+      if (section.getBoundingClientRect().top <= marker) current = section.id;
     });
     setActiveTab(current);
     ticking = false;
   };
 
-  buttons.forEach(button => {
+  buttons.forEach((button, index) => {
     button.addEventListener('click', () => {
-      const target = button.textContent.trim().toLowerCase();
-      if (!sections.some(section => section.id === target)) return;
+      const target = sectionIds[index];
+      if (!target || !sections.some(section => section.id === target)) return;
       lockedSection = target;
       setActiveTab(target);
       clearTimeout(unlockTimer);
       unlockTimer = setTimeout(() => {
         lockedSection = null;
         updateActiveTab();
-      }, 850);
+      }, 1400);
     });
   });
   window.addEventListener('scrollend', () => {
