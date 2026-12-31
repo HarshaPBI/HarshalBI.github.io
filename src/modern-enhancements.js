@@ -113,6 +113,42 @@ function enhance() {
     if (label) label.textContent = ['BUSINESS IMPACT', 'DATA ENGINEERING IMPACT', 'SECURITY & ADOPTION'][index] || 'BUSINESS IMPACT';
   });
 
+  setupScrollNavigation();
+
+}
+
+let scrollNavigationReady = false;
+function setupScrollNavigation() {
+  if (scrollNavigationReady) return;
+  const sections = ['overview', 'experience', 'projects', 'skills', 'contact']
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+  const buttons = [...document.querySelectorAll('.nav-links button')];
+  if (!sections.length || !buttons.length) return;
+  scrollNavigationReady = true;
+
+  let ticking = false;
+  const updateActiveTab = () => {
+    const marker = window.scrollY + 150;
+    let current = sections[0].id;
+    sections.forEach(section => {
+      if (section.offsetTop <= marker) current = section.id;
+    });
+    buttons.forEach(button => {
+      const isActive = button.textContent.trim().toLowerCase() === current;
+      button.classList.toggle('nav-active', isActive);
+    });
+    ticking = false;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(updateActiveTab);
+      ticking = true;
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updateActiveTab, { passive: true });
+  updateActiveTab();
 }
 
 let attempts = 0;
